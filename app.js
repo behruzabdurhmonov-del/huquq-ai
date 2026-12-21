@@ -30,6 +30,11 @@ const xatolar=()=>Q.filter(q=>S.st[q.i]&&!S.st[q.i][2]);
 const daraja=m=>{const p=Q.filter(q=>q.m===m);return{n:p.length,ok:p.filter(q=>S.st[q.i]?.[2]).length}};
 const ketma=()=>{let n=0,d=new Date();const f=()=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(!S.kun[f()])d.setDate(d.getDate()-1);while(S.kun[f()]){n++;d.setDate(d.getDate()-1)}return n};
 const tit=t=>TG()?.HapticFeedback?.notificationOccurred?.(t);
+// Anonim hisoblagich: faqat umumiy sonlar (+1), foydalanuvchi haqida hech narsa yuborilmaydi
+const sana1=k=>{if(!location.hostname.endsWith('github.io'))return;fetch('https://abacus.jasoncameron.dev/hit/huquqai-ilova/'+k,{mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{})};
+const birMarta=k=>{S.sanoq=S.sanoq||{};if(S.sanoq[k]||!navigator.onLine)return;S.sanoq[k]=Date.now();saqla();sana1(k)};
+const tashrif=()=>{birMarta('yangi');const k=(Date.now()-(S.sanoq?.yangi||Date.now()))/864e5;if(k>=7&&k<14)birMarta('qaytdi7')};
+const ulashish=(ok,n)=>{const u=`https://t.me/share/url?url=${encodeURIComponent('https://t.me/'+BOT+'?startapp')}&text=${encodeURIComponent(`Men huquq testida ${n} tadan ${ok} ta topdim. Sen nechta topasan?`)}`;sana1('ulashdi');TG()?.initData?TG().openTelegramLink(u):window.open(u,'_blank','noopener')};
 const bot=t=>{const u=`https://t.me/${BOT}?text=${encodeURIComponent(t)}`;TG()?.initData?TG().openTelegramLink(u):window.open(u,'_blank','noopener')};
 function sora(t,m,ha,fn,yoq='Orqaga'){dlg.innerHTML=`<h2 style="margin-top:0">${E(t)}</h2><p>${E(m)}</p><button class="b" id="ha">${E(ha)}</button><button class="b i" id="yo">${E(yoq)}</button>`;$('#ha').onclick=()=>{dlg.close();fn()};$('#yo').onclick=()=>dlg.close();dlg.showModal()}
 // ---------- savol tanasi: matn, ro‘yxat, jadval, diagramma
@@ -112,17 +117,18 @@ R.sinov=(bet)=>{
 function tugat(){
  const x=S.ex;if(!x)return;clearInterval(soat);if(dlg.open)dlg.close();let ok=0;
  x.ids.forEach((id,i)=>{const r=togri(QI[id],x.a[i]);if(r)ok++;yoz(QI[id],r)});
- S.h.unshift({k:x.k,v:Date.now(),s:Math.min(Date.now(),x.e)-x.b,ids:x.ids,o:x.o,a:x.a,ok});S.h=S.h.slice(0,20);S.ex=null;saqla();tit('success');location.replace('#/natija/0');
+ S.h.unshift({k:x.k,v:Date.now(),s:Math.min(Date.now(),x.e)-x.b,ids:x.ids,o:x.o,a:x.a,ok});S.h=S.h.slice(0,20);S.ex=null;saqla();birMarta('test1');tit('success');location.replace('#/natija/0');
 }
 R.natija=(n,i)=>{
  const h=S.h[+n];if(!h||h.ids.some(x=>!QI[x]))return bor('#/imtihon');const x=X[h.k];
  if(i!=null){i=+i;const q=QI[h.ids[i]];app.innerHTML=`<p class="x k">${i+1}-savol, ${M[q.m]}</p>${korsat(q,h.o[i],h.a[i])}<div class="qator"><button class="b i" id="ol"${i?'':' disabled'}>Oldingi</button><button class="b" id="ke"${i<h.ids.length-1?'':' disabled'}>Keyingi</button></div><br><a class="b i" href="#/natija/${n}">Natijaga qaytish</a>`;ulash(q);$('#ol').onclick=()=>location.replace(`#/natija/${n}/${i-1}`);$('#ke').onclick=()=>location.replace(`#/natija/${n}/${i+1}`);return}
  const g={};h.ids.forEach((id,i)=>{const q=QI[id],e=g[q.m]??=[0,0];e[1]++;if(togri(q,h.a[i]))e[0]++});
  const past=Object.entries(g).filter(([,e])=>e[0]<e[1]).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).slice(0,3);
- app.innerHTML=`<p class="x urta">${x.n}</p><div class="halqa" ${foiz(h.ok,h.ids.length)}><div><b>${h.ok}</b><span class="x">${h.ids.length} tadan</span></div></div><p class="urta">${x.ball?`<b>${(h.ok*x.ball).toFixed(1).replace('.',',')} ball</b> (93 balldan). `:''}Sarflangan vaqt: ${vaqt(h.s)}.</p>
+ app.innerHTML=`<p class="x urta">${x.n}</p><div class="halqa" ${foiz(h.ok,h.ids.length)}><div><b>${h.ok}</b><span class="x">${h.ids.length} tadan</span></div></div><p class="urta">${x.ball?`<b>${(h.ok*x.ball).toFixed(1).replace('.',',')} ball</b> (93 balldan). `:''}Sarflangan vaqt: ${vaqt(h.s)}.</p><button class="b" id="ul">Do‘stga yuborish</button>
  ${h.k==='sert'?'<p class="x k">Haqiqiy sertifikat bali Rash modeli bilan hisoblanadi, shuning uchun bu son sertifikat darajasini bildirmaydi.</p>':''}
  ${past.length?`<h2>Avval shularni takrorlang</h2><div class="royx">${past.map(([m,e])=>`<a href="#/mavzu/${m}"><span class="o"><b>${M[m]}</b></span><span class="s">${e[0]} / ${e[1]}</span></a>`).join('')}</div>`:''}
  <h2>Javoblar tahlili</h2><p class="x k">To‘ldirilgan doira: to‘g‘ri. Chizilgan bo‘sh doira: xato. Raqamni bossangiz, izoh ochiladi.</p><div class="tor">${h.ids.map((id,i)=>{const r=togri(QI[id],h.a[i]);return`<button data-i="${i}" class="${r?'ok':'no'}" aria-label="${i+1}-savol, ${r?'to‘g‘ri':'xato'}">${i+1}</button>`}).join('')}</div><a class="b" href="#/imtihon">Yana imtihon topshirish</a>`;
+ $('#ul').onclick=()=>ulashish(h.ok,h.ids.length);
  $$('.tor button').forEach(b=>b.onclick=()=>bor(`#/natija/${n}/${b.dataset.i}`));
 };
 function korsat(q,o,a){const ok=togri(q,a),bosh=a==null||a==='';
@@ -135,7 +141,7 @@ let P=null;
 function mashq(q,n,m){if(!q.length)return;P={q,o:q.map(x=>x.v?ar([0,1,2,3]):0),a:{},c:0,n,m};bor('#/mashq')}
 R.mashq=()=>{
  if(!P)return bor('#/');const n=P.q.length;
- if(P.c>=n){const ok=P.q.filter((q,i)=>togri(q,P.a[i])).length;document.body.classList.remove('toliq');app.innerHTML=`<p class="x urta">${E(P.n)}</p><div class="halqa" ${foiz(ok,n)}><div><b>${ok}</b><span class="x">${n} tadan</span></div></div><p class="urta">${ok===n?'Hammasi to‘g‘ri.':'Xato qilganlaringiz “Xatolar ustida ishlash”ga qo‘shildi.'}</p><button class="b" id="yn">Yana mashq qilish</button><a class="b i" href="#/">Bosh sahifa</a>`;$('#yn').onclick=()=>{const p=P.m?Q.filter(q=>q.m===P.m):Q;mashq(tanla(p,10),P.m?P.n:'10 ta savol',P.m)};return}
+ if(P.c>=n){const ok=P.q.filter((q,i)=>togri(q,P.a[i])).length;document.body.classList.remove('toliq');app.innerHTML=`<p class="x urta">${E(P.n)}</p><div class="halqa" ${foiz(ok,n)}><div><b>${ok}</b><span class="x">${n} tadan</span></div></div><p class="urta">${ok===n?'Hammasi to‘g‘ri.':'Xato qilganlaringiz “Xatolar ustida ishlash”ga qo‘shildi.'}</p><button class="b" id="yn">Yana mashq qilish</button><button class="b i" id="ul">Do‘stga yuborish</button><a class="b i" href="#/">Bosh sahifa</a>`;birMarta('test1');$('#ul').onclick=()=>ulashish(ok,n);$('#yn').onclick=()=>{const p=P.m?Q.filter(q=>q.m===P.m):Q;mashq(tanla(p,10),P.m?P.n:'10 ta savol',P.m)};return}
  const q=P.q[P.c],o=P.o[P.c],b=P.c in P.a;
  app.innerHTML=`<div class="tepa" ${foiz(P.c+(b?1:0),n)}><span class="k">${E(P.n)}</span><span class="sp"></span><b>${P.c+1}/${n}</b><button id="yp">Yopish</button></div>${b?korsat(q,o,P.a[P.c]):`${tana(q)}${q.v?o.map((v,i)=>`<button class="v" data-v="${v}"><span class="d">${'ABCD'[i]}</span><span>${E(q.v[v])}</span></button>`).join(''):`<label>Javobingiz<input type="text" id="oj" autocomplete="off" autocapitalize="off" spellcheck="false"></label>`}`}${b||!q.v?`<div class="past"><div><button class="b" id="ke">${b?(P.c<n-1?'Keyingi savol':'Natijani ko‘rish'):'Tekshirish'}</button></div></div>`:''}`;
  const jv=a=>{P.a[P.c]=a;const k=togri(q,a);yoz(q,k);saqla();tit(k?'success':'error');yon()};
@@ -190,5 +196,5 @@ let tgb=false;const tgUla=()=>{const t=TG();if(!t||tgb)return;tgb=true;t.ready()
 tema();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',tema);
 $('script[src*="telegram"]').addEventListener('load',tgUla);tgUla();
 addEventListener('hashchange',yon);window.yon=yon;
-(async function ish(){try{[Q,KON,LAWS,ATM,HOL]=await Promise.all(['savollar','konspekt','qonunlar','atamalar','holatlar'].map(f=>ol(`data/${f}.json`)));Q.forEach(q=>QI[q.i]=q);yon()}catch(e){app.innerHTML='<h1>Yuklab bo‘lmadi</h1><p>Internet aloqasini tekshirib, qayta oching.</p><button class="b" onclick="location.reload()">Qayta urinish</button>'}})();
+(async function ish(){try{[Q,KON,LAWS,ATM,HOL]=await Promise.all(['savollar','konspekt','qonunlar','atamalar','holatlar'].map(f=>ol(`data/${f}.json`)));Q.forEach(q=>QI[q.i]=q);yon();tashrif()}catch(e){app.innerHTML='<h1>Yuklab bo‘lmadi</h1><p>Internet aloqasini tekshirib, qayta oching.</p><button class="b" onclick="location.reload()">Qayta urinish</button>'}})();
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

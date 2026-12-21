@@ -99,3 +99,4 @@ th,td{overflow-wrap:normal;word-break:normal;hyphens:none}
 .imt{display:flex;gap:12px;align-items:center;margin-bottom:12px}.imt h2{margin:0}.imt p{margin:2px 0 0}
 .varaq details{margin:6px 0 -10px}.varaq details p{margin-bottom:12px}
 @media(max-width:340px){.bosh .y{grid-template-columns:minmax(0,1fr) 116px}.bosh img{width:116px}.bosh h1{font-size:1.3rem}}
+#ul{margin-bottom:12px}
